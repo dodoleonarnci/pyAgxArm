@@ -7,6 +7,7 @@ from platform import system
 
 from .core.can_comm_base import CanCommBase
 from .can_sys_utils import CanSystemInfoBase, LinuxSocketCanSystemInfo
+from .nero_tcp_bus import NeroTcpBus
 
 _SUPPORTED_PLATFORMS = {"Linux", "Windows", "Darwin"}
 
@@ -21,6 +22,9 @@ def create_can_comm_config(
     timeout: float = 1.0,
     receive_own_messages: bool = False,
     local_loopback: bool = False,
+    host: str = None,
+    port: int = None,
+    connect_timeout: float = 2.0,
 ):
     return {
         "channel": channel,
@@ -31,6 +35,9 @@ def create_can_comm_config(
         "timeout": timeout,
         "receive_own_messages": receive_own_messages,
         "local_loopback": local_loopback,
+        "host": host,
+        "port": port,
+        "connect_timeout": connect_timeout,
     }
 
 
@@ -149,16 +156,21 @@ class CanCommImpl(CanCommBase):
         if self.recv_bus is not None and self.send_bus is not None:
             return
 
-        common_kwargs = dict(
-            channel=self._channel,
-            interface=self._interface,
-            bitrate=self._bitrate,
-            receive_own_messages=self._receive_own_messages,
-            local_loopback=self._local_loopback,
-        )
-
         try:
-            self.recv_bus = can.interface.Bus(**common_kwargs)
+            if self._interface == "nero_tcp":
+                host = self._config.get("host")
+                port = self._config.get("port")
+                if not host or not port:
+                    raise ValueError("nero_tcp requires host and port")
+                self.recv_bus = NeroTcpBus(
+                    channel=self._channel, host=host, port=port,
+                    connect_timeout=self._config.get("connect_timeout", 2.0))
+            else:
+                self.recv_bus = can.interface.Bus(
+                    channel=self._channel, interface=self._interface,
+                    bitrate=self._bitrate,
+                    receive_own_messages=self._receive_own_messages,
+                    local_loopback=self._local_loopback)
             self.send_bus = self.recv_bus
             self._is_connected = True
             self._is_stopped = False
