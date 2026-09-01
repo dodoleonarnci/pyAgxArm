@@ -24,6 +24,14 @@ classifiers = [
     "Operating System :: MacOS :: MacOS X",
 ]
 
+[project.optional-dependencies]
+# The tests this fork adds. They drive the CAN protocol layer against a virtual
+# bus, so python-can (already a hard dependency) is the only other thing they
+# need — no adapter, no arm. Declared because a fresh clone otherwise has no
+# stated way to get a runner, and these are the tests that pin the nero
+# driver's frame layout against the vendor's own tables.
+dev = ["pytest>=8"]
+
 [project.urls]
 Homepage = "https://github.com/agilexrobotics/pyAgxArm"
 ChangeLog = "https://github.com/agilexrobotics/pyAgxArm/blob/master/CHANGELOG.md"
