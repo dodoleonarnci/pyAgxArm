@@ -32,7 +32,7 @@ runtime.
 ## Installing
 
 ```sh
-pip install "git+https://github.com/dodoleonarnci/pyAgxArm.git@nero"
+pip install "git+https://github.com/Procedural-Robotics/pyAgxArm.git@nero"
 ```
 
 The `@nero` ref matters: the default branch deliberately has none of this.
